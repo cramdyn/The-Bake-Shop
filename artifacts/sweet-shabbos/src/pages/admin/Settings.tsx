@@ -1,9 +1,25 @@
 import { useState, useEffect } from "react";
-import { LogOut, Save } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { useGetSettings, useSaveSettings, getGetSettingsQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
-import { IosCard, IosInput, IosButton, IosPageTransition } from "@/components/ui/ios";
+import { IosButton, IosPageTransition } from "@/components/ui/ios";
 import { useAdmin } from "@/store/use-store";
+
+const DEFAULT_BILLING_MSG =
+  "Hi {name}! 🎉\n\nHere's your {businessName} order:\n{items}\n\nTotal: {total}\n\nPlease send payment to {payment} 🙏\n\nHave a beautiful Shabbos! 🕯️";
+const DEFAULT_THANKYOU_MSG =
+  "Thank you for your order! We've received it and will start preparing your sweet Shabbos treats.";
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="px-4 py-3">
+      <label className="block text-[12px] font-semibold text-[#86868B] uppercase tracking-wide mb-1.5">
+        {label}
+      </label>
+      {children}
+    </div>
+  );
+}
 
 export default function Settings() {
   const { data: settings, isLoading } = useGetSettings();
@@ -11,11 +27,13 @@ export default function Settings() {
   const queryClient = useQueryClient();
   const { logout } = useAdmin();
 
-  const [formData, setFormData] = useState({
+  const [form, setForm] = useState({
     businessName: "",
     deliveryWindow: "",
     zelle: "",
     paypal: "",
+    billingMessage: DEFAULT_BILLING_MSG,
+    thankYouMessage: DEFAULT_THANKYOU_MSG,
   });
   const [password, setPassword] = useState("");
   const [saving, setSaving] = useState(false);
@@ -23,36 +41,38 @@ export default function Settings() {
 
   useEffect(() => {
     if (settings) {
-      setFormData({
+      setForm({
         businessName: settings.businessName || "",
         deliveryWindow: settings.deliveryWindow || "",
         zelle: settings.zelle || "",
         paypal: settings.paypal || "",
+        billingMessage: settings.billingMessage || DEFAULT_BILLING_MSG,
+        thankYouMessage: settings.thankYouMessage || DEFAULT_THANKYOU_MSG,
       });
     }
   }, [settings]);
 
+  const set = (key: keyof typeof form, value: string) =>
+    setForm(f => ({ ...f, [key]: value }));
+
   const handleSave = async () => {
     setSaving(true);
     try {
-      const keys = Object.keys(formData) as (keyof typeof formData)[];
+      const keys = Object.keys(form) as (keyof typeof form)[];
       for (const key of keys) {
-        if (formData[key] !== settings?.[key]) {
-          await saveSetting({ data: { key, value: formData[key] } });
+        if (form[key] !== (settings as any)?.[key]) {
+          await saveSetting({ data: { key, value: form[key] } });
         }
       }
-      // If password is filled, update it
       if (password) {
         await saveSetting({ data: { key: "password", value: password } });
         setPassword("");
       }
-      
       queryClient.invalidateQueries({ queryKey: getGetSettingsQueryKey() });
-      setToast("Settings saved");
+      setToast("Saved ✓");
       setTimeout(() => setToast(""), 3000);
-    } catch (e) {
-      console.error(e);
-      alert("Failed to save some settings.");
+    } catch {
+      alert("Failed to save.");
     } finally {
       setSaving(false);
     }
@@ -62,93 +82,128 @@ export default function Settings() {
 
   return (
     <IosPageTransition>
+      {/* Header */}
       <div className="bg-white px-4 pt-12 pb-4 border-b border-black/5 sticky top-0 z-10 flex justify-between items-end">
-        <h1 className="text-[28px] font-bold tracking-tight mb-1">Settings</h1>
-        <IosButton 
-          variant="ghost" 
-          onClick={logout} 
-          className="text-red-500 font-medium px-0 -mb-1 flex gap-1 items-center"
+        <h1 className="text-[28px] font-bold tracking-tight">Settings</h1>
+        <button
+          onClick={logout}
+          className="flex items-center gap-1.5 text-red-500 font-semibold text-[15px] active:opacity-60 transition-opacity"
         >
-          <LogOut className="w-4 h-4" /> Logout
-        </IosButton>
+          <LogOut className="w-4 h-4" />
+          Logout
+        </button>
       </div>
 
-      <div className="px-4 py-6 space-y-6">
-        
-        {/* Business Group */}
-        <div>
-          <h2 className="text-[13px] font-semibold text-text-secondary uppercase tracking-wider pl-4 mb-2">Business</h2>
-          <div className="bg-white rounded-[12px] border border-black/5 overflow-hidden divide-y divide-black/5">
-            <div className="p-3">
-              <label className="text-[13px] text-text-secondary block mb-1">Store Name</label>
-              <input 
-                value={formData.businessName}
-                onChange={e => setFormData({...formData, businessName: e.target.value})}
-                className="w-full text-[17px] outline-none"
-                placeholder="Sweet Shabbos"
-              />
-            </div>
-            <div className="p-3">
-              <label className="text-[13px] text-text-secondary block mb-1">Delivery Window</label>
-              <input 
-                value={formData.deliveryWindow}
-                onChange={e => setFormData({...formData, deliveryWindow: e.target.value})}
-                className="w-full text-[17px] outline-none"
-                placeholder="Friday 9 AM - 1 PM"
-              />
-            </div>
-          </div>
-        </div>
+      <div className="px-4 py-6 space-y-6 pb-32">
 
-        {/* Payment Group */}
-        <div>
-          <h2 className="text-[13px] font-semibold text-text-secondary uppercase tracking-wider pl-4 mb-2">Payment Handlers</h2>
-          <div className="bg-white rounded-[12px] border border-black/5 overflow-hidden divide-y divide-black/5">
-            <div className="p-3">
-              <label className="text-[13px] text-text-secondary block mb-1">Zelle (phone or email)</label>
-              <input 
-                value={formData.zelle}
-                onChange={e => setFormData({...formData, zelle: e.target.value})}
-                className="w-full text-[17px] outline-none"
-                placeholder="555-555-5555 or email@example.com"
+        {/* Business */}
+        <section>
+          <h2 className="text-[12px] font-bold text-[#86868B] uppercase tracking-widest pl-1 mb-2">Business</h2>
+          <div className="bg-white rounded-[14px] border border-black/5 divide-y divide-black/5 overflow-hidden">
+            <Field label="Store Name">
+              <input
+                value={form.businessName}
+                onChange={e => set("businessName", e.target.value)}
+                placeholder="Sweet Shabbos Bakery"
+                className="w-full text-[16px] outline-none text-[#1D1D1F] placeholder:text-[#C7C7CC]"
               />
-            </div>
-            <div className="p-3">
-              <label className="text-[13px] text-text-secondary block mb-1">PayPal Email</label>
-              <input 
-                value={formData.paypal}
-                onChange={e => setFormData({...formData, paypal: e.target.value})}
-                className="w-full text-[17px] outline-none"
+            </Field>
+            <Field label="Delivery Window">
+              <input
+                value={form.deliveryWindow}
+                onChange={e => set("deliveryWindow", e.target.value)}
+                placeholder="e.g. Thursday 8:30–9:30am"
+                className="w-full text-[16px] outline-none text-[#1D1D1F] placeholder:text-[#C7C7CC]"
+              />
+            </Field>
+          </div>
+        </section>
+
+        {/* Payment */}
+        <section>
+          <h2 className="text-[12px] font-bold text-[#86868B] uppercase tracking-widest pl-1 mb-2">Payment</h2>
+          <div className="bg-white rounded-[14px] border border-black/5 divide-y divide-black/5 overflow-hidden">
+            <Field label="Zelle (phone or email)">
+              <input
+                value={form.zelle}
+                onChange={e => set("zelle", e.target.value)}
+                placeholder="555-555-5555 or email@example.com"
+                className="w-full text-[16px] outline-none text-[#1D1D1F] placeholder:text-[#C7C7CC]"
+              />
+            </Field>
+            <Field label="PayPal Email">
+              <input
+                value={form.paypal}
+                onChange={e => set("paypal", e.target.value)}
                 placeholder="email@example.com"
                 type="email"
+                className="w-full text-[16px] outline-none text-[#1D1D1F] placeholder:text-[#C7C7CC]"
               />
-            </div>
+            </Field>
           </div>
-        </div>
+        </section>
 
-        {/* Security Group */}
-        <div>
-          <h2 className="text-[13px] font-semibold text-text-secondary uppercase tracking-wider pl-4 mb-2">Security</h2>
-          <div className="bg-white rounded-[12px] border border-black/5 overflow-hidden p-3">
-             <label className="text-[13px] text-text-secondary block mb-1">Change Admin Password</label>
-              <input 
+        {/* Messages */}
+        <section>
+          <h2 className="text-[12px] font-bold text-[#86868B] uppercase tracking-widest pl-1 mb-2">Messages</h2>
+          <div className="bg-white rounded-[14px] border border-black/5 divide-y divide-black/5 overflow-hidden">
+            <Field label="Billing Message">
+              <p className="text-[11px] text-[#86868B] mb-2">
+                Placeholders: <code className="bg-[#F2F2F7] px-1 rounded">{"{name}"}</code>{" "}
+                <code className="bg-[#F2F2F7] px-1 rounded">{"{businessName}"}</code>{" "}
+                <code className="bg-[#F2F2F7] px-1 rounded">{"{items}"}</code>{" "}
+                <code className="bg-[#F2F2F7] px-1 rounded">{"{total}"}</code>{" "}
+                <code className="bg-[#F2F2F7] px-1 rounded">{"{payment}"}</code>
+              </p>
+              <textarea
+                value={form.billingMessage}
+                onChange={e => set("billingMessage", e.target.value)}
+                rows={7}
+                className="w-full text-[14px] outline-none text-[#1D1D1F] resize-none leading-relaxed"
+              />
+            </Field>
+            <Field label="Order Confirmation Message">
+              <p className="text-[11px] text-[#86868B] mb-2">
+                Shown to customers after they place an order.
+              </p>
+              <textarea
+                value={form.thankYouMessage}
+                onChange={e => set("thankYouMessage", e.target.value)}
+                rows={3}
+                className="w-full text-[14px] outline-none text-[#1D1D1F] resize-none leading-relaxed"
+              />
+            </Field>
+          </div>
+        </section>
+
+        {/* Security */}
+        <section>
+          <h2 className="text-[12px] font-bold text-[#86868B] uppercase tracking-widest pl-1 mb-2">Security</h2>
+          <div className="bg-white rounded-[14px] border border-black/5 overflow-hidden">
+            <Field label="New Admin Password">
+              <input
                 value={password}
                 onChange={e => setPassword(e.target.value)}
-                className="w-full text-[17px] outline-none"
                 placeholder="Leave blank to keep current"
                 type="password"
+                className="w-full text-[16px] outline-none text-[#1D1D1F] placeholder:text-[#C7C7CC]"
               />
+            </Field>
           </div>
-        </div>
+        </section>
 
-        <IosButton className="w-full h-[54px] text-[17px] mt-4" onClick={handleSave} disabled={saving}>
-          {saving ? "Saving..." : "Save Settings"}
-        </IosButton>
+        <button
+          onClick={handleSave}
+          disabled={saving}
+          className="w-full bg-[#0071E3] text-white font-bold text-[17px] py-4 rounded-[14px] active:scale-[0.98] transition-all disabled:opacity-60"
+        >
+          {saving ? "Saving…" : "Save Settings"}
+        </button>
+      </div>
 
-        {/* Toast */}
-        <div className={`fixed bottom-24 left-1/2 -translate-x-1/2 bg-[#34C759] text-white px-6 py-3 rounded-full font-medium shadow-lg transition-all duration-300 ${toast ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0 pointer-events-none'}`}>
-          {toast}
-        </div>
+      {/* Toast */}
+      <div className={`fixed bottom-24 left-1/2 -translate-x-1/2 bg-[#1D1D1F] text-white px-6 py-3 rounded-full text-[14px] font-semibold shadow-lg transition-all duration-300 z-50 whitespace-nowrap ${toast ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"}`}>
+        {toast}
       </div>
     </IosPageTransition>
   );

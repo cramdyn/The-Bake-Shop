@@ -116,6 +116,8 @@ export interface Settings {
   deliveryWindow?: string;
   zelle?: string;
   paypal?: string;
+  billingMessage?: string;
+  thankYouMessage?: string;
   [key: string]: string;
 }
 

@@ -519,6 +519,10 @@ components:
           type: string
         paypal:
           type: string
+        billingMessage:
+          type: string
+        thankYouMessage:
+          type: string
       additionalProperties:
         type: string
 

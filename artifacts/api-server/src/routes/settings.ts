@@ -11,6 +11,8 @@ const DEFAULT_SETTINGS: Record<string, string> = {
   zelle: "",
   paypal: "",
   password: "baking123",
+  billingMessage: "Hi {name}! 🎉\n\nHere's your {businessName} order:\n{items}\n\nTotal: {total}\n\nPlease send payment to {payment} 🙏\n\nHave a beautiful Shabbos! 🕯️",
+  thankYouMessage: "Thank you for your order! We've received it and will start preparing your sweet Shabbos treats.",
 };
 
 async function ensureDefaults() {

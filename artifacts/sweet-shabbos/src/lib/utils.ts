@@ -40,3 +40,23 @@ export function getNextWeek(currentWeek: string): string {
   const localDate = new Date(date.getTime() + userTimezoneOffset);
   return format(addWeeks(localDate, 1), "yyyy-MM-dd");
 }
+
+// Returns an array of week Monday strings: `pastCount` weeks before today + current + `futureCount` ahead
+export function getWeekRange(pastCount = 4, futureCount = 1): string[] {
+  const today = new Date();
+  const current = startOfWeek(today, { weekStartsOn: 1 });
+  const weeks: string[] = [];
+  for (let i = -pastCount; i <= futureCount; i++) {
+    const w = i < 0 ? subWeeks(current, -i) : addWeeks(current, i);
+    weeks.push(format(w, "yyyy-MM-dd"));
+  }
+  return weeks;
+}
+
+export function formatWeekShort(dateString: string): string {
+  if (!dateString) return "";
+  const date = new Date(dateString);
+  const userTimezoneOffset = date.getTimezoneOffset() * 60000;
+  const localDate = new Date(date.getTime() + userTimezoneOffset);
+  return format(localDate, "MMM d");
+}
