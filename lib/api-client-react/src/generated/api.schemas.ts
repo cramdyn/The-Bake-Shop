@@ -76,6 +76,7 @@ export interface Order {
   total: number;
   status: OrderStatus;
   createdAt: string;
+  giftNote?: string;
   items: OrderItem[];
 }
 
@@ -91,6 +92,7 @@ export interface CreateOrderRequest {
   address: string;
   phone: string;
   week: string;
+  giftNote?: string;
   items: CreateOrderRequestItemsItem[];
 }
 

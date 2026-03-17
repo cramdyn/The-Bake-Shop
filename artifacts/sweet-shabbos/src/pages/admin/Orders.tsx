@@ -116,6 +116,13 @@ export default function Orders() {
               ))}
             </div>
 
+            {order.giftNote && (
+              <div className="flex gap-2 items-start bg-[#FFF9F0] border border-[#FFDDB0] rounded-[10px] px-3 py-2.5 mt-1">
+                <span className="text-[16px] shrink-0">🎁</span>
+                <p className="text-[13px] text-[#3C3C43] leading-snug italic">"{order.giftNote}"</p>
+              </div>
+            )}
+
             <div className="flex justify-between items-center pt-1">
               <span className="font-bold text-[#0071E3] text-[18px]">{formatPrice(order.total)}</span>
               {order.status === "pending" ? (

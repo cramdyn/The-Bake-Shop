@@ -8,6 +8,7 @@ export const ordersTable = pgTable("orders", {
   phone: text("phone").notNull(),
   total: real("total").notNull(),
   status: text("status").notNull().default("pending"),
+  giftNote: text("gift_note"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

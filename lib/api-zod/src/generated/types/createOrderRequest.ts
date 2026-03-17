@@ -12,5 +12,6 @@ export interface CreateOrderRequest {
   address: string;
   phone: string;
   week: string;
+  giftNote?: string;
   items: CreateOrderRequestItemsItem[];
 }

@@ -438,6 +438,8 @@ components:
           enum: [pending, delivered]
         createdAt:
           type: string
+        giftNote:
+          type: string
         items:
           type: array
           items:
@@ -463,6 +465,8 @@ components:
         phone:
           type: string
         week:
+          type: string
+        giftNote:
           type: string
         items:
           type: array

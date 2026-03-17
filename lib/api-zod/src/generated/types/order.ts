@@ -17,5 +17,6 @@ export interface Order {
   total: number;
   status: OrderStatus;
   createdAt: string;
+  giftNote?: string;
   items: OrderItem[];
 }

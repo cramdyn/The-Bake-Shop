@@ -159,7 +159,9 @@ export default function Menu() {
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <span className="text-6xl select-none">{item.emoji}</span>
+                        <div className="w-full h-full bg-gradient-to-br from-[#f5dfe0] to-[#f0cccf] flex items-center justify-center">
+                          <span className="text-[#c7676f]/40 text-[13px] font-semibold uppercase tracking-widest">No photo</span>
+                        </div>
                       )}
                       {qty > 0 && (
                         <div

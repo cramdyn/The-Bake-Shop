@@ -52,6 +52,7 @@ router.get("/orders", async (req, res): Promise<void> => {
     phone: order.phone,
     total: order.total,
     status: order.status,
+    giftNote: order.giftNote ?? undefined,
     createdAt: order.createdAt.toISOString(),
     items: (itemsByOrder[order.id] ?? []).map((item) => ({
       id: item.id,
@@ -72,7 +73,7 @@ router.post("/orders", async (req, res): Promise<void> => {
     return;
   }
 
-  const { customerName, address, phone, week, items } = body.data;
+  const { customerName, address, phone, week, items, giftNote } = body.data;
   const total = items.reduce((sum, item) => sum + item.price * item.qty, 0);
   const orderId = randomUUID();
 
@@ -84,6 +85,7 @@ router.post("/orders", async (req, res): Promise<void> => {
     phone,
     total,
     status: "pending",
+    giftNote: giftNote ?? null,
   });
 
   if (items.length > 0) {

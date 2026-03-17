@@ -133,6 +133,7 @@ export const GetOrdersResponseItem = zod.object({
   total: zod.number(),
   status: zod.enum(["pending", "delivered"]),
   createdAt: zod.string(),
+  giftNote: zod.string().optional(),
   items: zod.array(
     zod.object({
       id: zod.string(),
@@ -153,6 +154,7 @@ export const CreateOrderBody = zod.object({
   address: zod.string(),
   phone: zod.string(),
   week: zod.string(),
+  giftNote: zod.string().optional(),
   items: zod.array(
     zod.object({
       itemId: zod.string().optional(),
