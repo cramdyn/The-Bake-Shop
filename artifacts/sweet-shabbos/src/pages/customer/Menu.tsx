@@ -219,7 +219,7 @@ export default function Menu() {
 
       {/* Checkout Bar */}
       {ordersOpen && total > 0 && (
-        <div className="fixed bottom-0 left-0 right-0 w-full bg-white/92 backdrop-blur-xl border-t border-black/8 px-6 py-4 flex items-center justify-center gap-8 z-50 shadow-2xl shadow-black/5">
+        <div className="fixed bottom-0 left-0 right-0 w-full bg-white backdrop-blur-xl border-t-2 border-black/10 px-6 py-4 flex items-center justify-center gap-8 z-50 shadow-[0_-6px_20px_rgba(0,0,0,0.10)]">
           <div>
             <p className="text-[12px] font-semibold text-[#86868B] uppercase tracking-widest">Total</p>
             <p className="text-[24px] font-bold text-[#1D1D1F]">{formatPrice(total)}</p>
