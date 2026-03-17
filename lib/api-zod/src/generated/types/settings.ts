@@ -9,7 +9,7 @@
 export interface Settings {
   businessName?: string;
   deliveryWindow?: string;
-  venmo?: string;
+  zelle?: string;
   paypal?: string;
   [key: string]: string;
 }

@@ -8,7 +8,7 @@ const router: IRouter = Router();
 const DEFAULT_SETTINGS: Record<string, string> = {
   businessName: "Sweet Shabbos Bakery",
   deliveryWindow: "Thursday 8:30–9:30am",
-  venmo: "@yourbusiness",
+  zelle: "",
   paypal: "",
   password: "baking123",
 };

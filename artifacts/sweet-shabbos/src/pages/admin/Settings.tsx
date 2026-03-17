@@ -14,7 +14,7 @@ export default function Settings() {
   const [formData, setFormData] = useState({
     businessName: "",
     deliveryWindow: "",
-    venmo: "",
+    zelle: "",
     paypal: "",
   });
   const [password, setPassword] = useState("");
@@ -26,7 +26,7 @@ export default function Settings() {
       setFormData({
         businessName: settings.businessName || "",
         deliveryWindow: settings.deliveryWindow || "",
-        venmo: settings.venmo || "",
+        zelle: settings.zelle || "",
         paypal: settings.paypal || "",
       });
     }
@@ -105,12 +105,12 @@ export default function Settings() {
           <h2 className="text-[13px] font-semibold text-text-secondary uppercase tracking-wider pl-4 mb-2">Payment Handlers</h2>
           <div className="bg-white rounded-[12px] border border-black/5 overflow-hidden divide-y divide-black/5">
             <div className="p-3">
-              <label className="text-[13px] text-text-secondary block mb-1">Venmo</label>
+              <label className="text-[13px] text-text-secondary block mb-1">Zelle (phone or email)</label>
               <input 
-                value={formData.venmo}
-                onChange={e => setFormData({...formData, venmo: e.target.value})}
+                value={formData.zelle}
+                onChange={e => setFormData({...formData, zelle: e.target.value})}
                 className="w-full text-[17px] outline-none"
-                placeholder="@username"
+                placeholder="555-555-5555 or email@example.com"
               />
             </div>
             <div className="p-3">

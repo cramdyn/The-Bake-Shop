@@ -13,7 +13,7 @@ export default function Billing() {
 
   const handleCopy = (order: any) => {
     const businessName = settings?.businessName || "Sweet Shabbos Bakery";
-    const payment = settings?.venmo || settings?.paypal || "us";
+    const payment = settings?.zelle || settings?.paypal || "us";
     
     let itemsText = order.items.map((i: any) => `• ${i.itemName} ×${i.qty} = ${formatPrice(i.price * i.qty)}`).join("\n");
     

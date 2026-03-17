@@ -189,7 +189,7 @@ export const UpdateOrderStatusResponse = zod.object({
 export const GetSettingsResponse = zod.object({
   businessName: zod.string().optional(),
   deliveryWindow: zod.string().optional(),
-  venmo: zod.string().optional(),
+  zelle: zod.string().optional(),
   paypal: zod.string().optional(),
 });
 

@@ -108,7 +108,7 @@ export default function Checkout() {
         {/* Information Callout */}
         <div className="bg-[#0071E3]/10 text-[#0071E3] rounded-xl p-4 text-[14px] font-medium flex gap-3 items-start">
           <span className="text-xl">💳</span>
-          <p>Payment is collected after delivery via Venmo or PayPal — nothing needed now.</p>
+          <p>Payment is collected after delivery via Zelle or PayPal — nothing needed now.</p>
         </div>
 
         {error && (

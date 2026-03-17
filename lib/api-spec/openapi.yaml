@@ -515,7 +515,7 @@ components:
           type: string
         deliveryWindow:
           type: string
-        venmo:
+        zelle:
           type: string
         paypal:
           type: string
