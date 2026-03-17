@@ -9,8 +9,8 @@ import type { CreateOrderRequestItemsItem } from "./createOrderRequestItemsItem"
 
 export interface CreateOrderRequest {
   customerName: string;
-  address: string;
-  phone: string;
+  address?: string;
+  phone?: string;
   week: string;
   giftNote?: string;
   items: CreateOrderRequestItemsItem[];

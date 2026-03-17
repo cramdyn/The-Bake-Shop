@@ -487,8 +487,6 @@ components:
               - price
       required:
         - customerName
-        - address
-        - phone
         - week
         - items
 

@@ -89,8 +89,8 @@ export type CreateOrderRequestItemsItem = {
 
 export interface CreateOrderRequest {
   customerName: string;
-  address: string;
-  phone: string;
+  address?: string;
+  phone?: string;
   week: string;
   giftNote?: string;
   items: CreateOrderRequestItemsItem[];

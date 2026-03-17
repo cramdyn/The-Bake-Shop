@@ -24,8 +24,8 @@ export default function Checkout() {
   }
 
   const handlePlaceOrder = () => {
-    if (!customerName || !address || !phone) {
-      setError("Please fill in all details");
+    if (!customerName) {
+      setError("Please enter your name");
       return;
     }
     setError("");

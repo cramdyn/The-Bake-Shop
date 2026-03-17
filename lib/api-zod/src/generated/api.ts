@@ -151,8 +151,8 @@ export const GetOrdersResponse = zod.array(GetOrdersResponseItem);
  */
 export const CreateOrderBody = zod.object({
   customerName: zod.string(),
-  address: zod.string(),
-  phone: zod.string(),
+  address: zod.string().optional(),
+  phone: zod.string().optional(),
   week: zod.string(),
   giftNote: zod.string().optional(),
   items: zod.array(
