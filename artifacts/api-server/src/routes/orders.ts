@@ -103,6 +103,17 @@ router.post("/orders", async (req, res): Promise<void> => {
   res.json(CreateOrderResponse.parse({ id: orderId, ok: true }));
 });
 
+router.delete("/orders/:id", async (req, res): Promise<void> => {
+  const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+  if (!id) { res.status(400).json({ error: "Missing id" }); return; }
+
+  await db.delete(orderItemsTable).where(eq(orderItemsTable.orderId, id));
+  const [deleted] = await db.delete(ordersTable).where(eq(ordersTable.id, id)).returning();
+
+  if (!deleted) { res.status(404).json({ error: "Order not found" }); return; }
+  res.json({ ok: true });
+});
+
 router.patch("/orders/:id", async (req, res): Promise<void> => {
   const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
   const paramsResult = UpdateOrderStatusParams.safeParse({ id: rawId });

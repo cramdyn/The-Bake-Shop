@@ -187,6 +187,23 @@ paths:
                 $ref: "#/components/schemas/CreateOrderResponse"
 
   /orders/{id}:
+    delete:
+      operationId: deleteOrder
+      tags: [orders]
+      summary: Delete an order
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Order deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
     patch:
       operationId: updateOrderStatus
       tags: [orders]

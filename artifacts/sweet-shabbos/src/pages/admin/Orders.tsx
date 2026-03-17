@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
-import { useGetOrders, useUpdateOrderStatus, getGetOrdersQueryKey } from "@workspace/api-client-react";
+import { Trash2 } from "lucide-react";
+import { useGetOrders, useUpdateOrderStatus, useDeleteOrder, getGetOrdersQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { getCurrentWeekMonday, getWeekRange, formatWeekShort, formatWeekLabel, formatPrice } from "@/lib/utils";
 import { IosCard, IosPageTransition, IosBadge, IosButton } from "@/components/ui/ios";
@@ -9,6 +10,7 @@ export default function Orders() {
   const [week, setWeek] = useState(currentWeek);
   const { data: orders, isLoading } = useGetOrders({ week });
   const { mutate: updateStatus } = useUpdateOrderStatus();
+  const { mutate: deleteOrder } = useDeleteOrder();
   const queryClient = useQueryClient();
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -24,12 +26,15 @@ export default function Orders() {
   const totalOrders = orders?.length || 0;
   const pendingOrders = orders?.filter(o => o.status === "pending").length || 0;
 
+  const invalidate = () => queryClient.invalidateQueries({ queryKey: getGetOrdersQueryKey({ week }) });
+
   const handleStatusUpdate = (id: string, newStatus: "pending" | "delivered") => {
-    updateStatus({ id, data: { status: newStatus } }, {
-      onSuccess: () => {
-        queryClient.invalidateQueries({ queryKey: getGetOrdersQueryKey({ week }) });
-      }
-    });
+    updateStatus({ id, data: { status: newStatus } }, { onSuccess: invalidate });
+  };
+
+  const handleDelete = (id: string, name: string) => {
+    if (!window.confirm(`Delete order for ${name}? This cannot be undone.`)) return;
+    deleteOrder({ id }, { onSuccess: invalidate });
   };
 
   return (
@@ -123,19 +128,32 @@ export default function Orders() {
               </div>
             )}
 
-            <div className="flex justify-between items-center pt-1">
+            <div className="flex justify-between items-center pt-1 gap-2">
               <span className="font-bold text-[#0071E3] text-[18px]">{formatPrice(order.total)}</span>
-              {order.status === "pending" ? (
-                <IosButton
-                  variant="outline"
-                  className="py-1.5 px-3 h-auto text-[14px]"
-                  onClick={() => handleStatusUpdate(order.id, "delivered")}
+              <div className="flex items-center gap-2">
+                {order.status === "pending" ? (
+                  <IosButton
+                    variant="outline"
+                    className="py-1.5 px-3 h-auto text-[14px]"
+                    onClick={() => handleStatusUpdate(order.id, "delivered")}
+                  >
+                    Mark Delivered
+                  </IosButton>
+                ) : (
+                  <button
+                    onClick={() => handleStatusUpdate(order.id, "pending")}
+                    className="text-[13px] font-semibold text-[#34C759] bg-[#34C759]/10 px-3 py-1.5 rounded-full active:opacity-60 transition-opacity"
+                  >
+                    ✓ Delivered
+                  </button>
+                )}
+                <button
+                  onClick={() => handleDelete(order.id, order.customerName)}
+                  className="w-8 h-8 flex items-center justify-center text-[#FF3B30] bg-[#FF3B30]/10 rounded-full active:opacity-60 transition-opacity shrink-0"
                 >
-                  Mark Delivered
-                </IosButton>
-              ) : (
-                <span className="text-[13px] text-[#86868B] font-medium">✓ Delivered</span>
-              )}
+                  <Trash2 className="w-4 h-4" />
+                </button>
+              </div>
             </div>
           </IosCard>
         ))}
