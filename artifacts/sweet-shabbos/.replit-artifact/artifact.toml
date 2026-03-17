@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Sweet Shabbos Bakery"
+version = "1.0.0"
+id = "artifacts/sweet-shabbos"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+localPort = 21774
+name = "web"
+paths = ["/"]
+
+[services.development]
+run = "pnpm --filter @workspace/sweet-shabbos run dev"
+
+[services.env]
+PORT = "21774"
+BASE_PATH = "/"
+
+[services.production]
+build = ["pnpm", "--filter", "@workspace/sweet-shabbos", "run", "build"]
+publicDir = "artifacts/sweet-shabbos/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"

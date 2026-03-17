@@ -1,0 +1,176 @@
+Build a full-stack web app called "Sweet Shabbos Bakery" — a weekly Shabbos dessert ordering system for a home bakery. The design must follow Apple's Human Interface Guidelines with a clean, minimal iOS/macOS aesthetic: SF Pro typography (system-ui), pure white backgrounds, subtle gray surfaces (#F2F2F7), 12px corner radii on cards, hairline 0.5px borders in rgba(0,0,0,0.12), and Apple's blue (#0071E3) as the only accent color. No shadows heavier than rgba(0,0,0,0.06). Everything should feel like it belongs inside the iOS Settings or App Store app.
+
+---
+
+TECH STACK
+
+Use a single Node.js + Express backend with a SQLite database (via better-sqlite3). Serve a single-page frontend with vanilla JS — no React, no build step. All pages render client-side using JS view switching. The app should run on a single Replit with one "npm start" command.
+
+---
+
+DATABASE SCHEMA
+
+Table: settings
+- key TEXT PRIMARY KEY
+- value TEXT
+
+Table: menu_items
+- id TEXT PRIMARY KEY
+- week TEXT (ISO date of Monday of that week, e.g. "2025-06-02")
+- name TEXT
+- description TEXT
+- price REAL
+- emoji TEXT
+- position INTEGER
+
+Table: orders
+- id TEXT PRIMARY KEY
+- week TEXT
+- customer_name TEXT
+- address TEXT
+- phone TEXT
+- total REAL
+- status TEXT DEFAULT 'pending'  -- 'pending' | 'delivered'
+- created_at TEXT
+
+Table: order_items
+- id TEXT PRIMARY KEY
+- order_id TEXT REFERENCES orders(id)
+- item_name TEXT
+- qty INTEGER
+- price REAL
+
+---
+
+API ROUTES (REST, JSON)
+
+GET  /api/menu?week=YYYY-MM-DD         → returns menu items for that week
+GET  /api/orders?week=YYYY-MM-DD       → returns orders with their items for that week
+GET  /api/settings                     → returns all key/value settings as object
+POST /api/settings                     → body: { key, value } — upsert a setting
+POST /api/menu                         → body: array of items for a week — replaces entire week's menu
+POST /api/orders                       → body: { customerName, address, phone, items: [{itemId, name, qty, price}] } — creates order, returns order id
+PATCH /api/orders/:id                  → body: { status } — update order status
+POST /api/auth                         → body: { password } — returns { ok: true } or 401
+
+Default settings to seed on first run:
+- businessName: "Sweet Shabbos Bakery"
+- deliveryWindow: "Thursday 8:30–9:30am"
+- venmo: "@yourbusiness"
+- paypal: ""
+- password: "baking123"
+
+---
+
+FRONTEND — VIEW STRUCTURE
+
+The entire UI lives in index.html with a <div id="app"> root. JS swaps views by setting innerHTML. Views:
+
+1. CUSTOMER — MENU VIEW
+- Top header: bakery name (large, 28px semibold), italic tagline "Homemade with love", week label pill (light gray bg, dark gray text, rounded-full)
+- Each menu item in a card: emoji (36px) left, name (17px semibold) + description (14px gray) + price (17px blue) right, then a stepper control on the far right (minus button · count · plus button). The stepper buttons are 28×28 circles — minus is gray outline, plus is solid blue.
+- Sticky bottom bar (only visible when cart has items): blurred frosted-glass effect, total on left, "Checkout →" blue pill button on right
+- Small "Admin" link in gray at very bottom footer
+
+2. CUSTOMER — CHECKOUT VIEW
+- Back arrow link at top
+- "Your Order" title
+- Order summary card: each line item name × qty = subtotal, then total row bold with blue price
+- Form section with floating-label inputs: Full Name, Delivery Address, Phone / WhatsApp
+- Info callout box (light blue bg, SF-style): "Payment is collected after delivery via Venmo or PayPal — nothing needed now."
+- Large "Place Order" blue button full width
+
+3. CUSTOMER — SUCCESS VIEW
+- Centered layout, large checkmark in a green circle (SF-style), "Order Confirmed!" heading
+- "Thank you, [Name]!" subheading
+- Delivery window reminder card
+- Order summary recap
+
+4. ADMIN LOGIN VIEW
+- Centered card on gray background
+- Lock icon (SVG), "Admin" title, password input, "Sign In" blue button
+- "← Back to ordering page" text link
+
+5. ADMIN — ORDERS TAB
+- Week selector dropdown at top right
+- 3 stat chips: Total Orders · Total Revenue · Pending
+- Each order in a card: customer name bold, address and phone in gray small text, item list as gray pills, total in blue, status badge (orange pill "Pending" / green pill "Delivered"), "Mark Delivered" button (only if pending)
+
+6. ADMIN — BILLING TAB
+- Each order in a row card: name + items summary on left, "Copy Bill" blue button on right
+- Tapping Copy Bill copies this exact message to clipboard:
+  "Hi [Name]! 🎉
+  
+  Here's your [Business Name] order:
+  • [Item] ×[qty] = $[subtotal]
+  (repeat for each item)
+  
+  Total: $[total]
+  
+  Please send to [Venmo or PayPal] 🙏
+  
+  Have a beautiful Shabbos! 🕯️"
+
+7. ADMIN — MENU TAB
+- "This Week's Menu" title, subheading "Add up to 4 items — customers see this when they open your order link"
+- For each item: a card with inputs for Emoji (small centered input), Name, Description (optional), Price
+- Remove (×) button top right of each card
+- "+ Add Item" outlined blue button (disabled/hidden when 4 items exist)
+- "Save Menu" solid blue button — POSTs to /api/menu
+- Success toast notification slides up from bottom on save: "Menu saved ✓"
+
+8. ADMIN — SETTINGS TAB
+- Grouped settings list (iOS-style grouped table): each group has a gray section header label above
+- Group 1 "Business": Business Name, Delivery Window
+- Group 2 "Payment": Venmo Handle, PayPal Email
+- Group 3 "Security": Change Password (password input, only saves if not empty)
+- Full-width "Save Settings" blue button
+- Toast on save
+
+---
+
+DESIGN DETAILS (CRITICAL)
+
+Typography:
+- Font: system-ui, -apple-system, "SF Pro Display", sans-serif
+- Page titles: 28px, font-weight 700
+- Section headers: 13px, font-weight 600, uppercase, letter-spacing 0.06em, color #6E6E73
+- Body: 17px, font-weight 400, color #1D1D1F
+- Secondary: 14px, color #6E6E73
+- Small/caption: 13px, color #86868B
+
+Colors:
+- Background: #FFFFFF (primary), #F2F2F7 (secondary/page bg)
+- Accent: #0071E3 (blue), #34C759 (green), #FF9500 (orange)
+- Text: #1D1D1F (primary), #6E6E73 (secondary), #86868B (tertiary)
+- Borders: rgba(0,0,0,0.12) hairline
+- Card bg: #FFFFFF with 0.5px border rgba(0,0,0,0.1)
+
+Component styling:
+- All inputs: 44px height (Apple touch target), border-radius 10px, background #F2F2F7, no visible border until focused (then 2px blue), font-size 17px, no box-shadow
+- Buttons: border-radius 14px for standard, 22px for pill buttons. Blue bg #0071E3, white text, no border. Active state: opacity 0.8 + slight scale(0.97)
+- Cards: background white, border-radius 12px, border 0.5px solid rgba(0,0,0,0.1), padding 16px
+- Tab bar: white background, top border only (0.5px), tab items with active blue color + blue underline, inactive gray
+- Status badges: pill shape, 12px font, semibold. Pending = rgba(255,149,0,0.12) bg + #FF9500 text. Delivered = rgba(52,199,89,0.12) bg + #1A7F37 text
+- Page container: max-width 480px, centered, min-height 100vh, background #F2F2F7
+
+Transitions: 200ms ease for view switches (opacity fade + 10px translateY). Button press: 120ms. No heavy animations.
+
+---
+
+WEEKLY LOGIC
+
+"Current week" is always the Monday of the current week (compute with JS: subtract weekday offset from today). All orders and menus are scoped to this key. Admin can use the week selector dropdown to browse past weeks (read-only for past weeks — no editing old menus).
+
+---
+
+EXTRA DETAILS
+
+- On mobile, inputs should not trigger zoom (font-size must be 16px+ on iOS)
+- The customer page must work perfectly on an iPhone screen (375px wide)
+- Add a <meta name="viewport" content="width=device-width, initial-scale=1"> 
+- Favicon: 🍰 emoji favicon using a data URI
+- The "Admin" link in the footer should be very subtle — small, gray, easy to miss unless you know it's there
+- Passwords are stored in plaintext in the settings table (this is a simple home bakery app, not a bank)
+- Do not use any CSS frameworks. Write all CSS by hand following the Apple HIG specs above.
+- Keep all frontend in one index.html file, all backend in server.js, dependencies in package.json

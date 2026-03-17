@@ -1,0 +1,15 @@
+packages:
+  "date-fns": "For date and week-based calculations"
+  "framer-motion": "For iOS-like smooth page transitions"
+  "zustand": "For simple global cart and auth state management"
+  "clsx": "Utility for constructing className strings conditionally"
+  "tailwind-merge": "Utility for merging tailwind classes safely"
+  "lucide-react": "Icons"
+
+images: []
+
+notes:
+  - Using generated React Query hooks from @workspace/api-client-react
+  - Simulating iOS HIG design system with exact color codes and constraints
+  - Using zustand for cart state
+  - Using Wouter for routing between the logical views
