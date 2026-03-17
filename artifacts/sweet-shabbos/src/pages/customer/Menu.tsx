@@ -47,7 +47,7 @@ export default function Menu() {
         <img
           src="/logo-white.png"
           alt="Logo"
-          className="w-[56px] h-[56px] object-contain"
+          className="w-[80px] h-[80px] object-contain"
         />
       </div>
 
