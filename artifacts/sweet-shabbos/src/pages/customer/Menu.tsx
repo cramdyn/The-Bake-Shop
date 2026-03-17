@@ -41,7 +41,7 @@ export default function Menu() {
 
       {/* Brand Header */}
       <div
-        className="w-full flex flex-col items-center pt-5 pb-4"
+        className="w-full flex flex-col items-center pt-2 pb-2"
         style={{ background: BRAND }}
       >
         <img
