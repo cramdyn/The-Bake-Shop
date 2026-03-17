@@ -111,12 +111,18 @@ export default function Menu() {
             </p>
           )}
           <div className="mt-8">
-            <Link
-              href="/admin/login"
-              className="text-[12px] text-[#C7C7CC] hover:text-[#86868B] transition-colors"
-            >
-              Admin Login
-            </Link>
+            <p className="text-[13px] text-[#86868B]">
+              Questions?{" "}
+              <a
+                href="https://wa.me/19736662494"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold underline underline-offset-2"
+                style={{ color: BRAND }}
+              >
+                Text me
+              </a>
+            </p>
           </div>
         </div>
       )}
@@ -191,11 +197,20 @@ export default function Menu() {
             </div>
           )}
 
-          {/* Footer admin link */}
+          {/* Footer */}
           <div className="mt-8 mb-4 text-center">
-            <Link href="/admin/login" className="text-xs text-[#C7C7CC] hover:text-[#86868B] transition-colors">
-              Admin Login
-            </Link>
+            <p className="text-[13px] text-[#86868B]">
+              Questions?{" "}
+              <a
+                href="https://wa.me/19736662494"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold underline underline-offset-2"
+                style={{ color: BRAND }}
+              >
+                Text me
+              </a>
+            </p>
           </div>
         </div>
       )}
