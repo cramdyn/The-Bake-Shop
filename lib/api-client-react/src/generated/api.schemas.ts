@@ -9,27 +9,47 @@ export interface HealthStatus {
   status: string;
 }
 
-export interface MenuItem {
+export interface Product {
   id: string;
-  week: string;
   name: string;
   description?: string;
   price: number;
   emoji: string;
-  position: number;
+  imageUrl?: string | null;
+  createdAt: string;
 }
 
-export type SaveMenuRequestItemsItem = {
+export interface CreateProductRequest {
   name: string;
   description?: string;
   price: number;
   emoji: string;
+  imageUrl?: string | null;
+}
+
+export interface UpdateProductRequest {
+  name?: string;
+  description?: string;
+  price?: number;
+  emoji?: string;
+  imageUrl?: string | null;
+}
+
+export interface MenuItemWithProduct {
+  id: string;
+  week: string;
   position: number;
-};
+  productId: string;
+  name: string;
+  description?: string;
+  price: number;
+  emoji: string;
+  imageUrl?: string | null;
+}
 
 export interface SaveMenuRequest {
   week: string;
-  items: SaveMenuRequestItemsItem[];
+  productIds: string[];
 }
 
 export interface OrderItem {
@@ -118,6 +138,17 @@ export interface SuccessResponse {
 
 export interface ErrorResponse {
   error: string;
+}
+
+export interface RequestUploadUrlBody {
+  name: string;
+  size: number;
+  contentType: string;
+}
+
+export interface RequestUploadUrlResponse {
+  uploadURL: string;
+  objectPath: string;
 }
 
 export type GetMenuParams = {

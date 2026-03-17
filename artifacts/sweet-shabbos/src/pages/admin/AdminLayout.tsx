@@ -1,6 +1,6 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
-import { ListOrdered, Receipt, UtensilsCrossed, Settings, LogOut } from "lucide-react";
+import { ListOrdered, Receipt, UtensilsCrossed, Settings, Package } from "lucide-react";
 import { useAdmin } from "@/store/use-store";
 import { cn } from "@/lib/utils";
 import Login from "./Login";
@@ -20,6 +20,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const tabs = [
     { name: "Orders", path: "/admin/orders", icon: ListOrdered },
     { name: "Billing", path: "/admin/billing", icon: Receipt },
+    { name: "Products", path: "/admin/products", icon: Package },
     { name: "Menu", path: "/admin/menu", icon: UtensilsCrossed },
     { name: "Settings", path: "/admin/settings", icon: Settings },
   ];

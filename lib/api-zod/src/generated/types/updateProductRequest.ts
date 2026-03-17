@@ -6,12 +6,10 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export interface MenuItem {
-  id: string;
-  week: string;
-  name: string;
+export interface UpdateProductRequest {
+  name?: string;
   description?: string;
-  price: number;
-  emoji: string;
-  position: number;
+  price?: number;
+  emoji?: string;
+  imageUrl?: string | null;
 }

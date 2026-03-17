@@ -6,10 +6,12 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type SaveMenuRequestItemsItem = {
+export interface Product {
+  id: string;
   name: string;
   description?: string;
   price: number;
   emoji: string;
-  position: number;
-};
+  imageUrl?: string | null;
+  createdAt: string;
+}

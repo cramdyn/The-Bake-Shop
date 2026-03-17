@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
-import { eq } from "drizzle-orm";
-import { db, menuItemsTable } from "@workspace/db";
+import { eq, inArray } from "drizzle-orm";
+import { db, menuItemsTable, productsTable } from "@workspace/db";
 import { GetMenuQueryParams, SaveMenuBody, SaveMenuResponse } from "@workspace/api-zod";
 import { randomUUID } from "crypto";
 
@@ -13,13 +13,24 @@ router.get("/menu", async (req, res): Promise<void> => {
     return;
   }
 
-  const items = await db
-    .select()
+  const rows = await db
+    .select({
+      id: menuItemsTable.id,
+      week: menuItemsTable.week,
+      position: menuItemsTable.position,
+      productId: menuItemsTable.productId,
+      name: productsTable.name,
+      description: productsTable.description,
+      price: productsTable.price,
+      emoji: productsTable.emoji,
+      imageUrl: productsTable.imageUrl,
+    })
     .from(menuItemsTable)
+    .innerJoin(productsTable, eq(menuItemsTable.productId, productsTable.id))
     .where(eq(menuItemsTable.week, params.data.week))
     .orderBy(menuItemsTable.position);
 
-  res.json(items);
+  res.json(rows);
 });
 
 router.post("/menu", async (req, res): Promise<void> => {
@@ -29,20 +40,17 @@ router.post("/menu", async (req, res): Promise<void> => {
     return;
   }
 
-  const { week, items } = body.data;
+  const { week, productIds } = body.data;
 
   await db.delete(menuItemsTable).where(eq(menuItemsTable.week, week));
 
-  if (items.length > 0) {
+  if (productIds.length > 0) {
     await db.insert(menuItemsTable).values(
-      items.map((item, i) => ({
+      productIds.map((productId, i) => ({
         id: randomUUID(),
         week,
-        name: item.name,
-        description: item.description ?? "",
-        price: item.price,
-        emoji: item.emoji,
-        position: item.position ?? i,
+        productId,
+        position: i,
       }))
     );
   }

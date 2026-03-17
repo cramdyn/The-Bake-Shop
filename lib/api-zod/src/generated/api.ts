@@ -15,7 +15,78 @@ export const HealthCheckResponse = zod.object({
 });
 
 /**
- * @summary Get menu items for a week
+ * @summary List all products in catalog
+ */
+export const ListProductsResponseItem = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  description: zod.string().optional(),
+  price: zod.number(),
+  emoji: zod.string(),
+  imageUrl: zod.string().nullish(),
+  createdAt: zod.string(),
+});
+export const ListProductsResponse = zod.array(ListProductsResponseItem);
+
+/**
+ * @summary Create a new product
+ */
+export const CreateProductBody = zod.object({
+  name: zod.string(),
+  description: zod.string().optional(),
+  price: zod.number(),
+  emoji: zod.string(),
+  imageUrl: zod.string().nullish(),
+});
+
+export const CreateProductResponse = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  description: zod.string().optional(),
+  price: zod.number(),
+  emoji: zod.string(),
+  imageUrl: zod.string().nullish(),
+  createdAt: zod.string(),
+});
+
+/**
+ * @summary Update a product
+ */
+export const UpdateProductParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const UpdateProductBody = zod.object({
+  name: zod.string().optional(),
+  description: zod.string().optional(),
+  price: zod.number().optional(),
+  emoji: zod.string().optional(),
+  imageUrl: zod.string().nullish(),
+});
+
+export const UpdateProductResponse = zod.object({
+  id: zod.string(),
+  name: zod.string(),
+  description: zod.string().optional(),
+  price: zod.number(),
+  emoji: zod.string(),
+  imageUrl: zod.string().nullish(),
+  createdAt: zod.string(),
+});
+
+/**
+ * @summary Delete a product
+ */
+export const DeleteProductParams = zod.object({
+  id: zod.coerce.string(),
+});
+
+export const DeleteProductResponse = zod.object({
+  ok: zod.boolean(),
+});
+
+/**
+ * @summary Get menu items for a week (returns full product details)
  */
 export const GetMenuQueryParams = zod.object({
   week: zod.coerce.string(),
@@ -24,28 +95,22 @@ export const GetMenuQueryParams = zod.object({
 export const GetMenuResponseItem = zod.object({
   id: zod.string(),
   week: zod.string(),
+  position: zod.number(),
+  productId: zod.string(),
   name: zod.string(),
   description: zod.string().optional(),
   price: zod.number(),
   emoji: zod.string(),
-  position: zod.number(),
+  imageUrl: zod.string().nullish(),
 });
 export const GetMenuResponse = zod.array(GetMenuResponseItem);
 
 /**
- * @summary Replace entire week's menu
+ * @summary Set which products are on the menu for a week
  */
 export const SaveMenuBody = zod.object({
   week: zod.string(),
-  items: zod.array(
-    zod.object({
-      name: zod.string(),
-      description: zod.string().optional(),
-      price: zod.number(),
-      emoji: zod.string(),
-      position: zod.number(),
-    }),
-  ),
+  productIds: zod.array(zod.string()),
 });
 
 export const SaveMenuResponse = zod.object({
@@ -149,4 +214,18 @@ export const LoginBody = zod.object({
 
 export const LoginResponse = zod.object({
   ok: zod.boolean(),
+});
+
+/**
+ * @summary Request a presigned upload URL
+ */
+export const RequestUploadUrlBody = zod.object({
+  name: zod.string(),
+  size: zod.number(),
+  contentType: zod.string(),
+});
+
+export const RequestUploadUrlResponse = zod.object({
+  uploadURL: zod.string(),
+  objectPath: zod.string(),
 });

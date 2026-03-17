@@ -5,9 +5,8 @@
  * Sweet Shabbos Bakery API
  * OpenAPI spec version: 0.1.0
  */
-import type { SaveMenuRequestItemsItem } from "./saveMenuRequestItemsItem";
 
 export interface SaveMenuRequest {
   week: string;
-  items: SaveMenuRequestItemsItem[];
+  productIds: string[];
 }

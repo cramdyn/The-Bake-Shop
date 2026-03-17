@@ -13,6 +13,7 @@ import AdminLayout from "@/pages/admin/AdminLayout";
 import Login from "@/pages/admin/Login";
 import Orders from "@/pages/admin/Orders";
 import Billing from "@/pages/admin/Billing";
+import Products from "@/pages/admin/Products";
 import AdminMenu from "@/pages/admin/AdminMenu";
 import Settings from "@/pages/admin/Settings";
 
@@ -43,6 +44,7 @@ function Router() {
           <Route path="/admin" component={() => <AdminRoute component={Orders} />} />
           <Route path="/admin/orders" component={() => <AdminRoute component={Orders} />} />
           <Route path="/admin/billing" component={() => <AdminRoute component={Billing} />} />
+          <Route path="/admin/products" component={() => <AdminRoute component={Products} />} />
           <Route path="/admin/menu" component={() => <AdminRoute component={AdminMenu} />} />
           <Route path="/admin/settings" component={() => <AdminRoute component={Settings} />} />
 

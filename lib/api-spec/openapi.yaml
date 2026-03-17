@@ -9,14 +9,18 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: products
+    description: Product catalog operations
   - name: menu
-    description: Menu item operations
+    description: Weekly menu operations
   - name: orders
     description: Order operations
   - name: settings
     description: Settings operations
   - name: auth
     description: Authentication operations
+  - name: storage
+    description: Object storage operations
 paths:
   /healthz:
     get:
@@ -31,11 +35,85 @@ paths:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
 
+  /products:
+    get:
+      operationId: listProducts
+      tags: [products]
+      summary: List all products in catalog
+      responses:
+        "200":
+          description: List of products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+    post:
+      operationId: createProduct
+      tags: [products]
+      summary: Create a new product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProductRequest"
+      responses:
+        "200":
+          description: Product created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /products/{id}:
+    patch:
+      operationId: updateProduct
+      tags: [products]
+      summary: Update a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProductRequest"
+      responses:
+        "200":
+          description: Product updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+    delete:
+      operationId: deleteProduct
+      tags: [products]
+      summary: Delete a product
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Product deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
   /menu:
     get:
       operationId: getMenu
       tags: [menu]
-      summary: Get menu items for a week
+      summary: Get menu items for a week (returns full product details)
       parameters:
         - name: week
           in: query
@@ -45,17 +123,17 @@ paths:
             description: ISO date of Monday of that week (YYYY-MM-DD)
       responses:
         "200":
-          description: List of menu items
+          description: List of menu items with product details
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/MenuItem"
+                  $ref: "#/components/schemas/MenuItemWithProduct"
     post:
       operationId: saveMenu
       tags: [menu]
-      summary: Replace entire week's menu
+      summary: Set which products are on the menu for a week
       requestBody:
         required: true
         content:
@@ -188,6 +266,25 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /storage/uploads/request-url:
+    post:
+      operationId: requestUploadUrl
+      tags: [storage]
+      summary: Request a presigned upload URL
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RequestUploadUrlBody"
+      responses:
+        "200":
+          description: Presigned upload URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RequestUploadUrlResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -198,12 +295,10 @@ components:
       required:
         - status
 
-    MenuItem:
+    Product:
       type: object
       properties:
         id:
-          type: string
-        week:
           type: string
         name:
           type: string
@@ -213,44 +308,95 @@ components:
           type: number
         emoji:
           type: string
-        position:
-          type: integer
+        imageUrl:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
       required:
         - id
-        - week
         - name
         - price
         - emoji
+        - createdAt
+
+    CreateProductRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        emoji:
+          type: string
+        imageUrl:
+          type: string
+          nullable: true
+      required:
+        - name
+        - price
+        - emoji
+
+    UpdateProductRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        emoji:
+          type: string
+        imageUrl:
+          type: string
+          nullable: true
+
+    MenuItemWithProduct:
+      type: object
+      properties:
+        id:
+          type: string
+        week:
+          type: string
+        position:
+          type: integer
+        productId:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        emoji:
+          type: string
+        imageUrl:
+          type: string
+          nullable: true
+      required:
+        - id
+        - week
         - position
+        - productId
+        - name
+        - price
+        - emoji
 
     SaveMenuRequest:
       type: object
       properties:
         week:
           type: string
-        items:
+        productIds:
           type: array
           items:
-            type: object
-            properties:
-              name:
-                type: string
-              description:
-                type: string
-              price:
-                type: number
-              emoji:
-                type: string
-              position:
-                type: integer
-            required:
-              - name
-              - price
-              - emoji
-              - position
+            type: string
       required:
         - week
-        - items
+        - productIds
 
     OrderItem:
       type: object
@@ -418,3 +564,28 @@ components:
           type: string
       required:
         - error
+
+    RequestUploadUrlBody:
+      type: object
+      properties:
+        name:
+          type: string
+        size:
+          type: number
+        contentType:
+          type: string
+      required:
+        - name
+        - size
+        - contentType
+
+    RequestUploadUrlResponse:
+      type: object
+      properties:
+        uploadURL:
+          type: string
+        objectPath:
+          type: string
+      required:
+        - uploadURL
+        - objectPath
