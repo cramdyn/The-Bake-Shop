@@ -25,25 +25,26 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F2F2F7] flex flex-col pb-[84px]">
-      <div className="flex-1 overflow-y-auto">
+    <div className="min-h-screen bg-[#F2F2F7] flex flex-col pb-[64px]">
+      <div className="flex-1 overflow-y-auto max-w-5xl mx-auto w-full">
         {children}
       </div>
 
       {/* Admin Tab Bar */}
-      <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white border-t-[0.5px] border-black/10 pb-safe pt-2 flex justify-around z-50">
+      <div className="fixed bottom-0 left-0 right-0 w-full bg-white border-t-[0.5px] border-black/10 pt-2 pb-2 flex justify-center gap-2 z-50">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = location === tab.path || (location === '/admin' && tab.name === 'Orders');
           return (
-            <Link key={tab.name} href={tab.path} className="flex flex-col items-center gap-1 w-16 active:opacity-50 transition-opacity">
+            <Link key={tab.name} href={tab.path} className={cn(
+              "flex items-center gap-2 px-5 py-2 rounded-full text-sm font-medium transition-all active:opacity-60",
+              isActive ? "bg-[#0071E3]/10 text-[#0071E3]" : "text-[#86868B] hover:text-[#1D1D1F]"
+            )}>
               <Icon 
-                className={cn("w-6 h-6", isActive ? "text-[#0071E3]" : "text-[#86868B]")} 
+                className="w-[18px] h-[18px]" 
                 strokeWidth={isActive ? 2.5 : 2}
               />
-              <span className={cn("text-[10px] font-medium", isActive ? "text-[#0071E3]" : "text-[#86868B]")}>
-                {tab.name}
-              </span>
+              <span>{tab.name}</span>
             </Link>
           );
         })}

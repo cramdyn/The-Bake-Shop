@@ -18,40 +18,38 @@ import Settings from "@/pages/admin/Settings";
 
 const queryClient = new QueryClient();
 
-// Main Router setup enforcing the Apple HIG App Container structure
+function AdminRoute({ component: Component }: { component: React.ComponentType }) {
+  return (
+    <AdminLayout>
+      <Component />
+    </AdminLayout>
+  );
+}
+
 function Router() {
   return (
-    <div className="w-full min-h-screen bg-black flex justify-center">
-      {/* Mobile constraint container simulating a phone screen on desktop */}
-      <div className="w-full max-w-[480px] bg-[#F2F2F7] min-h-screen shadow-2xl relative overflow-x-hidden">
-        <AnimatePresence mode="wait">
-          <Switch>
-            {/* Customer Routes */}
-            <Route path="/" component={Menu} />
-            <Route path="/checkout" component={Checkout} />
-            <Route path="/success" component={Success} />
+    <div className="w-full min-h-screen bg-[#F2F2F7]">
+      <AnimatePresence mode="wait">
+        <Switch>
+          {/* Customer Routes */}
+          <Route path="/" component={Menu} />
+          <Route path="/checkout" component={Checkout} />
+          <Route path="/success" component={Success} />
 
-            {/* Admin Auth Route */}
-            <Route path="/admin/login" component={Login} />
+          {/* Admin Auth Route */}
+          <Route path="/admin/login" component={Login} />
 
-            {/* Admin Routes wrapped in Layout */}
-            <Route path="/admin*">
-              <AdminLayout>
-                <Switch>
-                  <Route path="/admin" component={Orders} />
-                  <Route path="/admin/orders" component={Orders} />
-                  <Route path="/admin/billing" component={Billing} />
-                  <Route path="/admin/menu" component={AdminMenu} />
-                  <Route path="/admin/settings" component={Settings} />
-                </Switch>
-              </AdminLayout>
-            </Route>
+          {/* Admin Routes */}
+          <Route path="/admin" component={() => <AdminRoute component={Orders} />} />
+          <Route path="/admin/orders" component={() => <AdminRoute component={Orders} />} />
+          <Route path="/admin/billing" component={() => <AdminRoute component={Billing} />} />
+          <Route path="/admin/menu" component={() => <AdminRoute component={AdminMenu} />} />
+          <Route path="/admin/settings" component={() => <AdminRoute component={Settings} />} />
 
-            {/* 404 */}
-            <Route component={NotFound} />
-          </Switch>
-        </AnimatePresence>
-      </div>
+          {/* 404 */}
+          <Route component={NotFound} />
+        </Switch>
+      </AnimatePresence>
     </div>
   );
 }

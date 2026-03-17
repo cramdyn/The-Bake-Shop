@@ -39,7 +39,7 @@ export default function Menu() {
   return (
     <IosPageTransition className="pb-32 relative min-h-screen flex flex-col">
       {/* Header */}
-      <div className="pt-12 px-6 pb-6 text-center">
+      <div className="pt-12 px-6 pb-6 text-center max-w-3xl mx-auto w-full">
         <h1 className="text-[28px] font-semibold tracking-tight text-primary">
           {settings?.businessName || "Sweet Shabbos"}
         </h1>
@@ -53,7 +53,7 @@ export default function Menu() {
       </div>
 
       {/* Menu List */}
-      <div className="flex-1 px-4 space-y-4">
+      <div className="flex-1 px-4 space-y-4 max-w-3xl mx-auto w-full">
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-20 text-text-tertiary">
             <Loader2 className="w-8 h-8 animate-spin mb-4 text-[#0071E3]" />
@@ -94,7 +94,7 @@ export default function Menu() {
       </div>
 
       {/* Footer link */}
-      <div className="mt-12 mb-safe text-center">
+      <div className="mt-12 mb-safe text-center max-w-3xl mx-auto w-full">
         <Link href="/admin/login" className="text-xs text-text-tertiary hover:text-text-secondary transition-colors">
           Admin Login
         </Link>
@@ -102,7 +102,7 @@ export default function Menu() {
 
       {/* Sticky Bottom Bar */}
       {total > 0 && (
-        <div className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-white/80 backdrop-blur-xl border-t-[0.5px] border-black/10 px-6 py-4 pb-safe flex items-center justify-between z-50">
+        <div className="fixed bottom-0 left-0 right-0 w-full bg-white/80 backdrop-blur-xl border-t-[0.5px] border-black/10 px-6 py-4 flex items-center justify-center gap-8 z-50">
           <div>
             <p className="text-[13px] text-text-secondary font-medium uppercase tracking-wider">TOTAL</p>
             <p className="text-[22px] font-bold text-text-primary">{formatPrice(total)}</p>
