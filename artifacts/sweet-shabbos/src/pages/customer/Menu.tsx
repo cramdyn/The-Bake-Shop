@@ -41,13 +41,13 @@ export default function Menu() {
 
       {/* Brand Header */}
       <div
-        className="w-full flex flex-col items-center pt-10 pb-7"
+        className="w-full flex flex-col items-center pt-5 pb-4"
         style={{ background: BRAND }}
       >
         <img
           src="/logo-white.png"
           alt="Logo"
-          className="w-[100px] h-[100px] object-contain"
+          className="w-[56px] h-[56px] object-contain"
         />
       </div>
 
@@ -77,11 +77,14 @@ export default function Menu() {
                 : "bg-[#FF3B30] text-white"
             }`}
           >
-            <span
-              className={`w-1.5 h-1.5 rounded-full mr-1.5 ${
-                ordersOpen ? "bg-white/80" : "bg-white/80"
-              }`}
-            />
+            {ordersOpen ? (
+              <span className="relative flex w-2 h-2 mr-1.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
+                <span className="relative inline-flex rounded-full w-2 h-2 bg-white" />
+              </span>
+            ) : (
+              <span className="w-1.5 h-1.5 rounded-full mr-1.5 bg-white/80" />
+            )}
             {ordersOpen ? "We're Open!" : "Orders Closed"}
           </div>
         </div>
