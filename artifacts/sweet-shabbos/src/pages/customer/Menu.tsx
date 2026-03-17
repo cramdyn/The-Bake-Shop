@@ -44,13 +44,11 @@ export default function Menu() {
         className="w-full flex flex-col items-center pt-10 pb-7"
         style={{ background: BRAND }}
       >
-        <div className="w-[92px] h-[92px] rounded-full bg-white flex items-center justify-center shadow-md p-1.5">
-          <img
-            src="/logo.png"
-            alt="Logo"
-            className="w-full h-full object-contain"
-          />
-        </div>
+        <img
+          src="/logo-white.png"
+          alt="Logo"
+          className="w-[100px] h-[100px] object-contain"
+        />
       </div>
 
       {/* Title section */}
@@ -175,7 +173,7 @@ export default function Menu() {
                         )}
                       </div>
                       <div className="flex items-center justify-between">
-                        <span className="text-[19px] font-bold" style={{ color: BRAND }}>
+                        <span className="text-[19px] font-bold text-[#0071E3]">
                           {formatPrice(item.price)}
                         </span>
                         <Stepper
