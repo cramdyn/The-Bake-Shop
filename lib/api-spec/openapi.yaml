@@ -523,6 +523,8 @@ components:
           type: string
         thankYouMessage:
           type: string
+        ordersOpen:
+          type: string
       additionalProperties:
         type: string
 

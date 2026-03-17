@@ -17,6 +17,7 @@ pnpm workspace monorepo using TypeScript. Sweet Shabbos Bakery — a weekly Shab
 - **Build**: esbuild (CJS bundle)
 - **Frontend**: React + Vite, TanStack Query, Zustand, Framer Motion, Tailwind CSS
 - **Storage**: Replit Object Storage (GCS-backed) for product images
+- **Brand**: Color `#c7676f`, logo at `artifacts/sweet-shabbos/public/logo.png`
 
 ## Structure
 

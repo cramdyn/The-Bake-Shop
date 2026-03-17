@@ -27,6 +27,7 @@ export default function Settings() {
   const queryClient = useQueryClient();
   const { logout } = useAdmin();
 
+  const [ordersOpen, setOrdersOpen] = useState(true);
   const [form, setForm] = useState({
     businessName: "",
     deliveryWindow: "",
@@ -41,6 +42,7 @@ export default function Settings() {
 
   useEffect(() => {
     if (settings) {
+      setOrdersOpen(settings.ordersOpen !== "false");
       setForm({
         businessName: settings.businessName || "",
         deliveryWindow: settings.deliveryWindow || "",
@@ -63,6 +65,10 @@ export default function Settings() {
         if (form[key] !== (settings as any)?.[key]) {
           await saveSetting({ data: { key, value: form[key] } });
         }
+      }
+      const currentOrdersOpen = settings?.ordersOpen !== "false";
+      if (ordersOpen !== currentOrdersOpen) {
+        await saveSetting({ data: { key: "ordersOpen", value: ordersOpen ? "true" : "false" } });
       }
       if (password) {
         await saveSetting({ data: { key: "password", value: password } });
@@ -95,6 +101,34 @@ export default function Settings() {
       </div>
 
       <div className="px-4 py-6 space-y-6 pb-32">
+
+        {/* Orders Open/Closed Toggle */}
+        <button
+          onClick={() => setOrdersOpen(o => !o)}
+          className={`w-full rounded-[16px] px-5 py-5 flex items-center justify-between transition-all active:scale-[0.98] border ${
+            ordersOpen
+              ? "bg-[#F0FBF2] border-[#34C759]/30"
+              : "bg-[#FFF2F2] border-[#FF3B30]/20"
+          }`}
+        >
+          <div className="text-left">
+            <p className="font-bold text-[17px] text-[#1D1D1F]">Accept Orders</p>
+            <p className={`text-[13px] font-semibold mt-0.5 ${ordersOpen ? "text-[#34C759]" : "text-[#FF3B30]"}`}>
+              {ordersOpen ? "🟢 Orders are OPEN — customers can order" : "🔴 Orders are CLOSED — menu is hidden"}
+            </p>
+          </div>
+          <div
+            className={`relative w-[52px] h-[32px] rounded-full transition-all duration-300 shrink-0 ${
+              ordersOpen ? "bg-[#34C759]" : "bg-[#D1D1D6]"
+            }`}
+          >
+            <div
+              className={`absolute top-[3px] w-[26px] h-[26px] bg-white rounded-full shadow-md transition-all duration-300 ${
+                ordersOpen ? "left-[23px]" : "left-[3px]"
+              }`}
+            />
+          </div>
+        </button>
 
         {/* Business */}
         <section>

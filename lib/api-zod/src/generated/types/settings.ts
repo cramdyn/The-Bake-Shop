@@ -13,5 +13,6 @@ export interface Settings {
   paypal?: string;
   billingMessage?: string;
   thankYouMessage?: string;
+  ordersOpen?: string;
   [key: string]: string;
 }

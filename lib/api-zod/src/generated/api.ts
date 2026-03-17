@@ -193,6 +193,7 @@ export const GetSettingsResponse = zod.object({
   paypal: zod.string().optional(),
   billingMessage: zod.string().optional(),
   thankYouMessage: zod.string().optional(),
+  ordersOpen: zod.string().optional(),
 });
 
 /**
