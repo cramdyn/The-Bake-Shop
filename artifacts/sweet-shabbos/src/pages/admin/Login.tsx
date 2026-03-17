@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { Lock } from "lucide-react";
 import { IosCard, IosInput, IosButton, IosPageTransition } from "@/components/ui/ios";
 import { useLogin } from "@workspace/api-client-react";
@@ -10,6 +10,7 @@ export default function Login() {
   const [error, setError] = useState("");
   const { mutate, isPending } = useLogin();
   const { login } = useAdmin();
+  const [, navigate] = useLocation();
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -19,10 +20,11 @@ export default function Login() {
       onSuccess: (data) => {
         if (data.ok) {
           login();
+          navigate("/admin/orders");
         }
       },
       onError: (err: any) => {
-        setError(err?.response?.data?.error || "Invalid password");
+        setError(err?.data?.error || "Invalid password. Try again.");
       }
     });
   };
