@@ -113,12 +113,22 @@ export default function Billing() {
 
             <div className="flex items-center gap-2 shrink-0">
               {/* WhatsApp */}
-              <button
-                onClick={() => handleWhatsApp(order)}
-                className="w-12 h-12 rounded-full flex items-center justify-center bg-[#25D366] text-white transition-all active:scale-95 shadow-sm"
-              >
-                <WhatsAppIcon />
-              </button>
+              {(() => {
+                const hasPhone = cleanPhone(order.phone).length > 0;
+                return (
+                  <button
+                    onClick={hasPhone ? () => handleWhatsApp(order) : undefined}
+                    disabled={!hasPhone}
+                    className={`w-12 h-12 rounded-full flex items-center justify-center transition-all ${
+                      hasPhone
+                        ? "bg-[#25D366] text-white active:scale-95 shadow-sm"
+                        : "bg-[#E5E5EA] text-[#AEAEB2] cursor-not-allowed"
+                    }`}
+                  >
+                    <WhatsAppIcon />
+                  </button>
+                );
+              })()}
 
               {/* Copy */}
               <button
